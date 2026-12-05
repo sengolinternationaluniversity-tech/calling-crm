@@ -1186,6 +1186,15 @@ body.staff-role #universitydetailPage .university-detail-tab{
 
 .staff-performance-table th:nth-child(n+2),
 .staff-performance-table td:nth-child(n+2){text-align:center}
+
+.staff-assignment-count{border:0;background:transparent;color:#1756b0;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 8px}
+#staffAssignmentDialog{width:min(680px,calc(100vw - 24px));max-height:85dvh;border:1px solid #d6e2ef;border-radius:14px;padding:20px;color:inherit;background:#fff}
+#staffAssignmentDialog::backdrop{background:rgba(15,30,50,.45)}
+#staffAssignmentDialog .toolbar{gap:12px}
+#staffAssignmentDialog .report-filters{margin:14px 0}
+#staffAssignmentDialog .table-wrap{max-height:45dvh;overflow:auto}
+#staffAssignmentDialog th:last-child,#staffAssignmentDialog td:last-child{text-align:center}
+#staffAssignmentDialog [hidden]{display:none}
 </style>
 <style id="mobile-header-safe-v3">
 @media(max-width:760px){
@@ -1517,6 +1526,23 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
 <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://unpkg.com/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+<dialog id="staffAssignmentDialog" aria-labelledby="staffAssignmentTitle">
+  <div class="toolbar">
+    <h2 id="staffAssignmentTitle">Assigned Data</h2>
+    <form method="dialog"><button class="btn secondary" type="submit">Close</button></form>
+  </div>
+  <div class="report-filters">
+    <label class="field">State<select id="staffAssignmentState"><option value="">All states</option></select></label>
+    <label class="field">From<input id="staffAssignmentFrom" type="date"></label>
+    <label class="field">To<input id="staffAssignmentTo" type="date"></label>
+  </div>
+  <p id="staffAssignmentTotal" role="status"></p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Assignment Date</th><th>State</th><th>Data Assigned</th></tr></thead>
+    <tbody id="staffAssignmentBody"></tbody>
+  </table></div>
+</dialog>
 <script>
 const SUPABASE_URL='https://nvwqodfnzhrtzthckeaj.supabase.co';
 const KEY='sb_publishable_HwDRVPplJ4IbJBT2xZRTxw_Can1pPOr';
@@ -1552,6 +1578,89 @@ function formatCallDateTime(value){if(!value)return '—';const date=new Date(va
 function reportRange(){const from=$('#reportFrom'),to=$('#reportTo');if(!from.value){const d=new Date();d.setDate(1);from.value=dateInputValue(d)}if(!to.value)to.value=dateInputValue(new Date());return{start:new Date(from.value+'T00:00:00').toISOString(),end:new Date(to.value+'T23:59:59.999').toISOString()}}
 async function fetchReportLogs(){const {start,end}=reportRange(),staff=$('#reportStaff')?.value||'';let out=[];for(let from=0;;from+=1000){let q=db.from('crm_call_logs').select('id,institute_id,status,remarks,next_call_at,created_at,staff_id,staff_name,crm_profiles(full_name,username),crm_institutes(institute_name,owner_name,location,state,mobile_no,whatsapp_no)').gte('created_at',start).lte('created_at',end).order('created_at',{ascending:false});if(isAdmin()&&staff)q=q.eq('staff_id',staff);if(!isAdmin())q=q.eq('staff_id',S.user.id);const {data,error}=await q.range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
 function statusCounts(rows){const m={};rows.forEach(x=>m[x.status]=(m[x.status]||0)+1);return m}
+
+let staffAssignmentRequest=0;
+let staffAssignmentRows=[];
+
+function groupStaffAssignments(rows,state,from,to){
+  const groups=new Map();
+  let total=0;
+  for(const row of rows){
+    if(state&&row.state!==state)continue;
+    if(from&&(!row.date||row.date<from))continue;
+    if(to&&(!row.date||row.date>to))continue;
+    const key=JSON.stringify([row.date,row.state]);
+    if(!groups.has(key))groups.set(key,{...row,count:0});
+    groups.get(key).count++;
+    total++;
+  }
+  return {total,groups:[...groups.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.state.localeCompare(b.state))};
+}
+
+function renderStaffAssignments(){
+  const state=$('#staffAssignmentState').value;
+  const from=$('#staffAssignmentFrom').value;
+  const to=$('#staffAssignmentTo').value;
+  const {total,groups}=groupStaffAssignments(staffAssignmentRows,state,from,to);
+  $('#staffAssignmentTotal').textContent=from&&to&&from>to
+    ? 'From date must be on or before To date.'
+    : `Total assigned: ${total.toLocaleString()}`;
+  $('#staffAssignmentBody').innerHTML=groups.map(group=>`<tr><td>${group.date?group.date.split('-').reverse().join('-'):'Date unavailable'}</td><td>${esc(group.state)}</td><td>${group.count.toLocaleString()}</td></tr>`).join('')
+    ||'<tr><td colspan="3" class="empty">No matching records</td></tr>';
+}
+
+async function openStaffAssignments(button){
+  if(!isAdmin())return;
+  const request=++staffAssignmentRequest;
+  const dialog=$('#staffAssignmentDialog');
+  const staffId=button.dataset.staffId;
+  staffAssignmentRows=[];
+  $('#staffAssignmentTitle').textContent='Assigned Data · '+button.dataset.staffName;
+  $('#staffAssignmentState').innerHTML='<option value="">All states</option>';
+  $('#staffAssignmentFrom').value='';
+  $('#staffAssignmentTo').value='';
+  $('#staffAssignmentTotal').textContent='Loading assigned data…';
+  $('#staffAssignmentBody').innerHTML='';
+  dialog.querySelector('.report-filters').hidden=true;
+  if(!dialog.open)dialog.showModal();
+
+  try{
+    const rows=[];
+    const pageSize=500;
+    for(let offset=0;;offset+=pageSize){
+      const {data,error}=await db.from('crm_institutes')
+        .select('state,assigned_at')
+        .is('deleted_at',null)
+        .eq('assigned_to',staffId)
+        .order('id')
+        .range(offset,offset+pageSize-1);
+      if(request!==staffAssignmentRequest||!dialog.open)return;
+      if(error)throw error;
+      for(const record of data){
+        const assigned=record.assigned_at?new Date(record.assigned_at):null;
+        rows.push({
+          date:assigned&&!Number.isNaN(assigned.getTime())?dateInputValue(assigned):'',
+          state:record.state?.trim()||'Unspecified'
+        });
+      }
+      if(data.length<pageSize)break;
+    }
+    staffAssignmentRows=rows;
+    const states=[...new Set(rows.map(row=>row.state))].sort((a,b)=>a.localeCompare(b));
+    $('#staffAssignmentState').append(...states.map(state=>new Option(state,state)));
+    dialog.querySelector('.report-filters').hidden=false;
+    renderStaffAssignments();
+  }catch(error){
+    if(request===staffAssignmentRequest&&dialog.open){
+      $('#staffAssignmentTotal').textContent='Could not load assigned data. Close the popup and try again.';
+    }
+  }
+}
+
+$('#staffAssignmentState').addEventListener('change',renderStaffAssignments);
+$('#staffAssignmentFrom').addEventListener('change',renderStaffAssignments);
+$('#staffAssignmentTo').addEventListener('change',renderStaffAssignments);
+
 let adminReportRequest=0;
 
 async function buildStaffPerformanceRows(rows,selectedStaff){
@@ -1589,7 +1698,7 @@ async function buildStaffPerformanceRows(rows,selectedStaff){
       if(error)throw error;
       assigned=count??0;
     }
-    return `<tr><td><b>${esc(person.name)}</b></td><td>${assigned.toLocaleString()}</td><td>${person.total}</td><td>${person.interested}</td><td>${person.follow}</td><td>${person.admission}</td></tr>`;
+    return `<tr><td><b>${esc(person.name)}</b></td><td>${person.id?`<button type="button" class="staff-assignment-count" data-staff-id="${attr(person.id)}" data-staff-name="${attr(person.name)}" onclick="openStaffAssignments(this)" aria-label="${attr(`View ${assigned.toLocaleString()} assigned records for ${person.name}`)}">${assigned.toLocaleString()}</button>`:assigned.toLocaleString()}</td><td>${person.total}</td><td>${person.interested}</td><td>${person.follow}</td><td>${person.admission}</td></tr>`;
   }));
   return tableRows.join('')||'<tr><td colspan="6" class="empty">No staff activity</td></tr>';
 }
