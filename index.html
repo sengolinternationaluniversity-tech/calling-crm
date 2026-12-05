@@ -1459,7 +1459,7 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
     <div class="table-wrap sr-accordion-content"><table class="sr-table"><thead><tr><th>Institute</th><th>Mobile</th><th>Calls</th><th>Last Call</th><th>Latest Status</th><th>Latest Remarks</th><th>Next Call</th><th>History</th></tr></thead><tbody id="srInstituteBody"><tr><td colspan="8" class="empty">No activity in this range</td></tr></tbody></table></div>
   </article>
 </section>
-<div class="stats report-stats"><article class="stat"><b id="reportTotalCalls">0</b><span>Total Calls</span></article><article class="stat"><b id="reportInterested">0</b><span>Interested</span></article><article class="stat"><b id="reportFollowups">0</b><span>Follow Ups</span></article><article class="stat"><b id="reportAdmissions">0</b><span>Admissions</span></article></div><div class="report-grid"><article class="card"><h2>Call Status</h2><div class="table-wrap"><table><thead><tr><th>Status</th><th>Calls</th><th>%</th></tr></thead><tbody id="reportStatusBody"></tbody></table></div></article><article class="card"><h2>Staff Performance</h2><div class="table-wrap"><table><thead><tr><th>Staff</th><th>Total</th><th>Interested</th><th>Follow Up</th><th>Admissions</th></tr></thead><tbody id="reportStaffBody"></tbody></table></div></article></div><article class="card report-history"><div class="toolbar"><div><h2>Detailed Call History</h2><p>Kis institute se kya baat hui aur अगली call कब करनी है।</p></div><span id="reportHistoryCount">0 entries</span></div><div class="table-wrap"><table class="report-history-table"><thead><tr><th>Call Date</th><th class="admin-report-only">Staff</th><th class="staff-report-only">WhatsApp No.</th><th>Institute</th><th>Mobile</th><th>Status</th><th>Remarks / Kya Baat Hui</th><th>Next Call</th><th class="admin-only">Action</th></tr></thead><tbody id="reportHistoryBody"><tr><td colspan="7" class="empty">No call history</td></tr></tbody></table></div></article></section>
+<div class="stats report-stats"><article class="stat"><b id="reportTotalCalls">0</b><span>Total Calls</span></article><article class="stat"><b id="reportInterested">0</b><span>Interested</span></article><article class="stat"><b id="reportFollowups">0</b><span>Follow Ups</span></article><article class="stat"><b id="reportAdmissions">0</b><span>Admissions</span></article></div><div class="report-grid"><article class="card"><h2>Call Status</h2><div class="table-wrap"><table><thead><tr><th>Status</th><th>Calls</th><th>%</th></tr></thead><tbody id="reportStatusBody"></tbody></table></div></article><article class="card"><h2>Staff Performance</h2><div class="table-wrap"><table><thead><tr><th>Staff</th><th title="Currently assigned institute records across all dates">Total Data Assigned</th><th>Total</th><th>Interested</th><th>Follow Up</th><th>Admissions</th></tr></thead><tbody id="reportStaffBody"></tbody></table></div></article></div><article class="card report-history"><div class="toolbar"><div><h2>Detailed Call History</h2><p>Kis institute se kya baat hui aur अगली call कब करनी है।</p></div><span id="reportHistoryCount">0 entries</span></div><div class="table-wrap"><table class="report-history-table"><thead><tr><th>Call Date</th><th class="admin-report-only">Staff</th><th class="staff-report-only">WhatsApp No.</th><th>Institute</th><th>Mobile</th><th>Status</th><th>Remarks / Kya Baat Hui</th><th>Next Call</th><th class="admin-only">Action</th></tr></thead><tbody id="reportHistoryBody"><tr><td colspan="7" class="empty">No call history</td></tr></tbody></table></div></article></section>
 
 <!-- University Detail page -->
 <section id="universitydetailPage" class="page">
@@ -1550,7 +1550,54 @@ function formatCallDateTime(value){if(!value)return '—';const date=new Date(va
 function reportRange(){const from=$('#reportFrom'),to=$('#reportTo');if(!from.value){const d=new Date();d.setDate(1);from.value=dateInputValue(d)}if(!to.value)to.value=dateInputValue(new Date());return{start:new Date(from.value+'T00:00:00').toISOString(),end:new Date(to.value+'T23:59:59.999').toISOString()}}
 async function fetchReportLogs(){const {start,end}=reportRange(),staff=$('#reportStaff')?.value||'';let out=[];for(let from=0;;from+=1000){let q=db.from('crm_call_logs').select('id,institute_id,status,remarks,next_call_at,created_at,staff_id,staff_name,crm_profiles(full_name,username),crm_institutes(institute_name,owner_name,location,state,mobile_no,whatsapp_no)').gte('created_at',start).lte('created_at',end).order('created_at',{ascending:false});if(isAdmin()&&staff)q=q.eq('staff_id',staff);if(!isAdmin())q=q.eq('staff_id',S.user.id);const {data,error}=await q.range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
 function statusCounts(rows){const m={};rows.forEach(x=>m[x.status]=(m[x.status]||0)+1);return m}
-async function loadReports(){try{if(!isAdmin()){await loadStaffReport();return}const rows=await fetchReportLogs();S.reportRows=rows;const counts=statusCounts(rows),total=rows.length;$('#reportTotalCalls').textContent=total.toLocaleString();$('#reportInterested').textContent=(counts['Interested']||0).toLocaleString();$('#reportFollowups').textContent=((counts['Follow Up']||0)+(counts['Call Back Later']||0)+(counts['Call Back']||0)).toLocaleString();$('#reportAdmissions').textContent=(counts['Done']||0).toLocaleString();$('#reportStatusBody').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([status,n])=>`<tr><td>${esc(status)}</td><td>${n}</td><td>${total?Math.round(n*100/total):0}%</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No calls in this date range</td></tr>';const people={};rows.forEach(x=>{const name=x.crm_profiles?.username||x.crm_profiles?.full_name||x.staff_name||'Deleted Staff';people[name]??={total:0,interested:0,follow:0,admission:0};const p=people[name];p.total++;if(x.status==='Interested')p.interested++;if(['Follow Up','Call Back Later','Call Back'].includes(x.status))p.follow++;if(x.status==='Done')p.admission++});$('#reportStaffBody').innerHTML=Object.entries(people).sort((a,b)=>b[1].total-a[1].total).map(([name,p])=>`<tr><td><b>${esc(name)}</b></td><td>${p.total}</td><td>${p.interested}</td><td>${p.follow}</td><td>${p.admission}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No staff activity</td></tr>';const visibleRows=rows.slice(0,500),now=new Date();$('#reportHistoryCount').textContent=rows.length>500?`Latest 500 of ${rows.length.toLocaleString()} entries`:`${rows.length.toLocaleString()} entries`;$('#reportHistoryBody').innerHTML=visibleRows.map(x=>{const staffName=x.crm_profiles?.username||x.crm_profiles?.full_name||x.staff_name||'Deleted Staff',institute=x.crm_institutes||{},next=x.next_call_at?new Date(x.next_call_at):null,due=next&&next<=now;return `<tr class="${due?'followup-due':''}"><td>${formatDate(x.created_at)}</td><td class="admin-report-only"><b>${esc(staffName)}</b></td><td class="staff-report-only">${whatsappNumberBoxes(institute.whatsapp_no)}</td><td title="${attr(institute.institute_name||'')}"><b>${esc(institute.institute_name||'—')}</b><br><small>${esc([institute.location,institute.state].filter(Boolean).join(', '))}</small></td><td>${mobileBoxes(institute.mobile_no)}</td><td>${esc(x.status||'—')}</td><td title="${attr(x.remarks||'')}">${esc(x.remarks||'No remarks')}</td><td>${next?`<span class="followup-time ${due?'due':''}">${formatDate(next)}</span>`:'—'}</td>${isAdmin()?`<td><button class="btn secondary" type="button" onclick="openReportCallEdit('${x.id}')">Edit</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${isAdmin()?8:7}" class="empty">No calls in this date range</td></tr>`;}catch(e){toast(e.message)}}
+let adminReportRequest=0;
+
+async function buildStaffPerformanceRows(rows,selectedStaff){
+  const people=new Map();
+  for(const staff of S.staff){
+    if(staff.role==='staff'&&staff.active&&(!selectedStaff||staff.id===selectedStaff)){
+      people.set(staff.id,{
+        id:staff.id,
+        name:staff.username||staff.full_name||staff.email,
+        total:0,interested:0,follow:0,admission:0
+      });
+    }
+  }
+  for(const row of rows){
+    const name=row.crm_profiles?.username||row.crm_profiles?.full_name||row.staff_name||'Deleted Staff';
+    const key=row.staff_id||name;
+    if(!people.has(key)){
+      people.set(key,{id:row.staff_id,name,total:0,interested:0,follow:0,admission:0});
+    }
+    const person=people.get(key);
+    person.total++;
+    if(row.status==='Interested')person.interested++;
+    if(['Follow Up','Call Back Later','Call Back'].includes(row.status))person.follow++;
+    if(row.status==='Done')person.admission++;
+  }
+
+  const sorted=[...people.values()].sort((a,b)=>b.total-a.total);
+  const tableRows=await Promise.all(sorted.map(async person=>{
+    let assigned=0;
+    if(person.id){
+      const {count,error}=await db.from('crm_institutes')
+        .select('*',{count:'exact',head:true})
+        .is('deleted_at',null)
+        .eq('assigned_to',person.id);
+      if(error)throw error;
+      assigned=count??0;
+    }
+    return `<tr><td><b>${esc(person.name)}</b></td><td>${assigned.toLocaleString()}</td><td>${person.total}</td><td>${person.interested}</td><td>${person.follow}</td><td>${person.admission}</td></tr>`;
+  }));
+  return tableRows.join('')||'<tr><td colspan="6" class="empty">No staff activity</td></tr>';
+}
+
+async function loadReports(){try{if(!isAdmin()){await loadStaffReport();return}const request=++adminReportRequest;
+const selectedStaff=$('#reportStaff')?.value||'';
+const rows=await fetchReportLogs();
+const staffPerformance=await buildStaffPerformanceRows(rows,selectedStaff);
+if(request!==adminReportRequest)return;
+S.reportRows=rows;const counts=statusCounts(rows),total=rows.length;$('#reportTotalCalls').textContent=total.toLocaleString();$('#reportInterested').textContent=(counts['Interested']||0).toLocaleString();$('#reportFollowups').textContent=((counts['Follow Up']||0)+(counts['Call Back Later']||0)+(counts['Call Back']||0)).toLocaleString();$('#reportAdmissions').textContent=(counts['Done']||0).toLocaleString();$('#reportStatusBody').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([status,n])=>`<tr><td>${esc(status)}</td><td>${n}</td><td>${total?Math.round(n*100/total):0}%</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No calls in this date range</td></tr>';$('#reportStaffBody').innerHTML=staffPerformance;const visibleRows=rows.slice(0,500),now=new Date();$('#reportHistoryCount').textContent=rows.length>500?`Latest 500 of ${rows.length.toLocaleString()} entries`:`${rows.length.toLocaleString()} entries`;$('#reportHistoryBody').innerHTML=visibleRows.map(x=>{const staffName=x.crm_profiles?.username||x.crm_profiles?.full_name||x.staff_name||'Deleted Staff',institute=x.crm_institutes||{},next=x.next_call_at?new Date(x.next_call_at):null,due=next&&next<=now;return `<tr class="${due?'followup-due':''}"><td>${formatDate(x.created_at)}</td><td class="admin-report-only"><b>${esc(staffName)}</b></td><td class="staff-report-only">${whatsappNumberBoxes(institute.whatsapp_no)}</td><td title="${attr(institute.institute_name||'')}"><b>${esc(institute.institute_name||'—')}</b><br><small>${esc([institute.location,institute.state].filter(Boolean).join(', '))}</small></td><td>${mobileBoxes(institute.mobile_no)}</td><td>${esc(x.status||'—')}</td><td title="${attr(x.remarks||'')}">${esc(x.remarks||'No remarks')}</td><td>${next?`<span class="followup-time ${due?'due':''}">${formatDate(next)}</span>`:'—'}</td>${isAdmin()?`<td><button class="btn secondary" type="button" onclick="openReportCallEdit('${x.id}')">Edit</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${isAdmin()?8:7}" class="empty">No calls in this date range</td></tr>`;}catch(e){toast(e.message)}}
 window.openReportCallEdit=id=>{if(!isAdmin())return;const row=S.reportRows.find(x=>String(x.id)===String(id));if(!row){toast('Call record nahi mila');return}const form=$('#reportCallEditForm');form.elements.id.value=row.id;form.elements.status.innerHTML=callStatusOptions(row.status,true);form.elements.remarks.value=row.remarks||'';form.elements.next_call_at.value=row.next_call_at?storedDateInputValue(row.next_call_at):'';$('#reportCallEditMsg').textContent='';$('#reportCallEditModal').classList.add('open')}
 function closeReportCallEdit(){const modal=$('#reportCallEditModal');if(modal)modal.classList.remove('open')}
 $('#closeReportCallEdit').onclick=closeReportCallEdit;$('#cancelReportCallEdit').onclick=closeReportCallEdit;$('#reportCallEditModal').onclick=e=>{if(e.target.id==='reportCallEditModal')closeReportCallEdit()}
