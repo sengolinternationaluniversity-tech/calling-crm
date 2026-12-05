@@ -1189,6 +1189,9 @@ body.staff-role #universitydetailPage .university-detail-tab{
 
 .staff-assignment-count{border:0;background:transparent;color:#1756b0;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 8px}
 #staffAssignmentDialog{width:min(680px,calc(100vw - 24px));max-height:85dvh;border:1px solid #d6e2ef;border-radius:14px;padding:20px;color:inherit;background:#fff}
+#staffAssignmentDialog .staff-assignment-actions{display:flex;flex-wrap:wrap;gap:8px}
+#staffAssignmentDialog.is-maximized[open]{display:flex;flex-direction:column;width:calc(100% - 24px);height:calc(100dvh - 24px);max-width:none;max-height:none}
+#staffAssignmentDialog.is-maximized .table-wrap{flex:1 1 auto;min-height:0;max-height:none}
 #staffAssignmentDialog::backdrop{background:rgba(15,30,50,.45)}
 #staffAssignmentDialog .toolbar{gap:12px}
 #staffAssignmentDialog .report-filters{margin:14px 0}
@@ -1530,7 +1533,10 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
 <dialog id="staffAssignmentDialog" aria-labelledby="staffAssignmentTitle">
   <div class="toolbar">
     <h2 id="staffAssignmentTitle">Assigned Data</h2>
-    <form method="dialog"><button class="btn secondary" type="submit">Close</button></form>
+    <form method="dialog" class="staff-assignment-actions">
+      <button id="staffAssignmentSize" class="btn secondary" type="button">Maximize</button>
+      <button class="btn secondary" type="submit">Close</button>
+    </form>
   </div>
   <div class="report-filters">
     <label class="field">State<select id="staffAssignmentState"><option value="">All states</option></select></label>
@@ -1657,6 +1663,10 @@ async function openStaffAssignments(button){
   }
 }
 
+$('#staffAssignmentSize').addEventListener('click',event=>{
+  const maximized=$('#staffAssignmentDialog').classList.toggle('is-maximized');
+  event.currentTarget.textContent=maximized?'Restore':'Maximize';
+});
 $('#staffAssignmentState').addEventListener('change',renderStaffAssignments);
 $('#staffAssignmentFrom').addEventListener('change',renderStaffAssignments);
 $('#staffAssignmentTo').addEventListener('change',renderStaffAssignments);
