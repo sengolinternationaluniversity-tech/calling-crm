@@ -1198,8 +1198,9 @@ body.staff-role #universitydetailPage .university-detail-tab{
 #staffAssignmentDialog .table-wrap{max-height:45dvh;overflow:auto}
 #staffAssignmentDialog th:last-child,#staffAssignmentDialog td:last-child{text-align:center}
 #staffAssignmentDialog [hidden]{display:none}
-#adminHistoryStatus summary{cursor:pointer;padding:9px;border:1px solid #d6e2ef;border-radius:8px;background:#fff}
-#adminHistoryStatusOptions{max-height:180px;overflow:auto;margin:4px 0 0;padding:8px;border:1px solid #d6e2ef;border-radius:8px}
+#adminHistoryStatus{position:relative;min-width:165px}
+#adminHistoryStatus summary{cursor:pointer;min-height:44px;padding:11px;border:1px solid #d6e2ef;border-radius:8px;background:#fff}
+#adminHistoryStatusOptions{position:absolute;top:100%;left:0;z-index:15;box-sizing:border-box;min-width:100%;width:max-content;max-width:min(260px,calc(100vw - 40px));max-height:200px;overflow:auto;margin:4px 0 0;padding:8px;background:#fff;border:1px solid #d6e2ef;border-radius:8px;box-shadow:0 6px 18px rgba(16,42,67,.16)}
 #adminHistoryStatusOptions label{display:flex;align-items:center;gap:6px;margin:4px 0}
 #adminHistoryStatusOptions input{width:auto;margin:0}
 </style>
@@ -1789,16 +1790,17 @@ function renderAdminReportHistory(){
   if(adminHistoryLoading)return;
   const rows=filteredAdminHistory();
   $('#adminHistoryExcel').disabled=!rows.length;
-  const visibleRows=rows.slice(0,500),now=new Date();$('#reportHistoryCount').textContent=rows.length>500?`Latest 500 of ${rows.length.toLocaleString()} entries`:`${rows.length.toLocaleString()} entries`;$('#reportHistoryBody').innerHTML=visibleRows.map(x=>{const staffName=x.crm_profiles?.username||x.crm_profiles?.full_name||x.staff_name||'Deleted Staff',institute=x.crm_institutes||{},next=x.next_call_at?new Date(x.next_call_at):null,due=next&&next<=now;return `<tr class="${due?'followup-due':''}"><td>${formatDate(x.created_at)}</td><td class="admin-report-only"><b>${esc(staffName)}</b></td><td class="staff-report-only">${whatsappNumberBoxes(institute.whatsapp_no)}</td><td title="${attr(institute.institute_name||'')}"><b>${esc(institute.institute_name||'—')}</b><br><small>${esc([institute.location,institute.state].filter(Boolean).join(', '))}</small></td><td>${mobileBoxes(institute.mobile_no)}</td><td>${esc(x.status||'—')}</td><td title="${attr(x.remarks||'')}">${esc(x.remarks||'No remarks')}</td><td>${next?`<span class="followup-time ${due?'due':''}">${formatDate(next)}</span>`:'—'}</td>${isAdmin()?`<td><button class="btn secondary" type="button" onclick="openReportCallEdit('${x.id}')">Edit</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${isAdmin()?8:7}" class="empty">${query||adminHistoryFilters?.statuses.length?'No matching calls':'No calls in this date range'}</td></tr>`;
+  const visibleRows=rows.slice(0,500),now=new Date();$('#reportHistoryCount').textContent=rows.length>500?`Latest 500 of ${rows.length.toLocaleString()} entries`:`${rows.length.toLocaleString()} entries`;$('#reportHistoryBody').innerHTML=visibleRows.map(x=>{const staffName=x.crm_profiles?.username||x.crm_profiles?.full_name||x.staff_name||'Deleted Staff',institute=x.crm_institutes||{},next=x.next_call_at?new Date(x.next_call_at):null,due=next&&next<=now;return `<tr class="${due?'followup-due':''}"><td>${formatDate(x.created_at)}</td><td class="admin-report-only"><b>${esc(staffName)}</b></td><td class="staff-report-only">${whatsappNumberBoxes(institute.whatsapp_no)}</td><td title="${attr(institute.institute_name||'')}"><b>${esc(institute.institute_name||'—')}</b><br><small>${esc([institute.location,institute.state].filter(Boolean).join(', '))}</small></td><td>${mobileBoxes(institute.mobile_no)}</td><td>${esc(x.status||'—')}</td><td title="${attr(x.remarks||'')}">${esc(x.remarks||'No remarks')}</td><td>${next?`<span class="followup-time ${due?'due':''}">${formatDate(next)}</span>`:'—'}</td>${isAdmin()?`<td><button class="btn secondary" type="button" onclick="openReportCallEdit('${x.id}')">Edit</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${isAdmin()?8:7}" class="empty">${query||adminHistoryStatuses.length?'No matching calls':'No calls in this date range'}</td></tr>`;
 }
 
 let adminHistoryFilters=null;
+let adminHistoryStatuses=[];
 let adminHistoryRows=[];
 let adminHistoryRequest=0;
 let adminHistoryLoading=false;
 
 function filteredAdminHistory(){
-  const statuses=adminHistoryFilters?.statuses||[];
+  const statuses=adminHistoryStatuses;
   const rows=statuses.length?adminHistoryRows.filter(row=>statuses.includes(row.status)):adminHistoryRows;
   return searchAdminReportHistory(rows,$('#reportHistorySearch').value.trim());
 }
@@ -1811,7 +1813,7 @@ function updateAdminHistoryOptions(){
   const statuses=[...new Set([...S.callStatuses.map(x=>x.name),...adminHistoryRows.map(x=>x.status)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const staffSelect=$('#adminHistoryStaff');
   const staffValue=adminHistoryFilters?.staff??$('#reportStaff').value;
-  const selectedStatuses=adminHistoryFilters?.statuses||[];
+  const selectedStatuses=adminHistoryStatuses;
   staffSelect.replaceChildren(new Option('All Staff',''),...[...staff].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>new Option(name,id)));
   const options=$('#adminHistoryStatusOptions');
   options.replaceChildren(...[...new Set([...statuses,...selectedStatuses])].map(status=>{
@@ -1872,13 +1874,29 @@ function updateAdminHistoryStatusLabel(){
   $('#adminHistoryStatusLabel').textContent='Status: '+label;
 }
 
-$('#adminHistoryStatusOptions').addEventListener('change',updateAdminHistoryStatusLabel);
+function applyAdminHistoryStatuses(){
+  adminHistoryStatuses=selectedAdminHistoryStatuses();
+  updateAdminHistoryStatusLabel();
+  renderAdminReportHistory();
+}
+
+$('#adminHistoryStatusOptions').addEventListener('change',applyAdminHistoryStatuses);
+document.addEventListener('click',event=>{
+  const dropdown=$('#adminHistoryStatus');
+  if(dropdown.open&&!dropdown.contains(event.target))dropdown.open=false;
+});
+$('#adminHistoryStatus').addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||!event.currentTarget.open)return;
+  event.preventDefault();
+  event.currentTarget.open=false;
+  $('#adminHistoryStatusLabel').focus();
+});
 $('#adminHistoryFilters').addEventListener('submit',event=>{
   event.preventDefault();
   if(!isAdmin())return;
   const from=$('#adminHistoryFrom').value,to=$('#adminHistoryTo').value;
   if(!from||!to||from>to){toast('Select a valid date range');return}
-  adminHistoryFilters={from,to,staff:$('#adminHistoryStaff').value,statuses:selectedAdminHistoryStatuses()};
+  adminHistoryFilters={from,to,staff:$('#adminHistoryStaff').value};
   $('#adminHistoryStatus').open=false;
   refreshAdminHistory();
 });
