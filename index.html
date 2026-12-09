@@ -1473,7 +1473,16 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
     <div class="table-wrap sr-accordion-content"><table class="sr-table"><thead><tr><th>Institute</th><th>Mobile</th><th>Calls</th><th>Last Call</th><th>Latest Status</th><th>Latest Remarks</th><th>Next Call</th><th>History</th></tr></thead><tbody id="srInstituteBody"><tr><td colspan="8" class="empty">No activity in this range</td></tr></tbody></table></div>
   </article>
 </section>
-<div class="stats report-stats"><article class="stat"><b id="reportTotalCalls">0</b><span>Total Calls</span></article><article class="stat"><b id="reportInterested">0</b><span>Interested</span></article><article class="stat"><b id="reportFollowups">0</b><span>Follow Ups</span></article><article class="stat"><b id="reportAdmissions">0</b><span>Admissions</span></article></div><div class="report-grid"><article class="card"><h2>Call Status</h2><div class="table-wrap"><table><thead><tr><th>Status</th><th>Calls</th><th>%</th></tr></thead><tbody id="reportStatusBody"></tbody></table></div></article><article class="card"><h2>Staff Performance</h2><div class="table-wrap"><table class="staff-performance-table"><thead><tr><th>Staff</th><th title="Currently assigned institute records across all dates">Total Data Assigned</th><th>Total</th><th>Interested</th><th>Follow Up</th><th>Admissions</th></tr></thead><tbody id="reportStaffBody"></tbody></table></div></article></div><article class="card report-history"><div class="toolbar"><div><h2>Detailed Call History</h2><p>Kis institute se kya baat hui aur अगली call कब करनी है।</p></div><input id="reportHistorySearch" class="admin-only" type="search" aria-label="Search detailed call history" placeholder="Search call history…"><span id="reportHistoryCount" aria-live="polite">0 entries</span></div><div class="table-wrap"><table class="report-history-table"><thead><tr><th>Call Date</th><th class="admin-report-only">Staff</th><th class="staff-report-only">WhatsApp No.</th><th>Institute</th><th>Mobile</th><th>Status</th><th>Remarks / Kya Baat Hui</th><th>Next Call</th><th class="admin-only">Action</th></tr></thead><tbody id="reportHistoryBody"><tr><td colspan="7" class="empty">No call history</td></tr></tbody></table></div></article></section>
+<div class="stats report-stats"><article class="stat"><b id="reportTotalCalls">0</b><span>Total Calls</span></article><article class="stat"><b id="reportInterested">0</b><span>Interested</span></article><article class="stat"><b id="reportFollowups">0</b><span>Follow Ups</span></article><article class="stat"><b id="reportAdmissions">0</b><span>Admissions</span></article></div><div class="report-grid"><article class="card"><h2>Call Status</h2><div class="table-wrap"><table><thead><tr><th>Status</th><th>Calls</th><th>%</th></tr></thead><tbody id="reportStatusBody"></tbody></table></div></article><article class="card"><h2>Staff Performance</h2><div class="table-wrap"><table class="staff-performance-table"><thead><tr><th>Staff</th><th title="Currently assigned institute records across all dates">Total Data Assigned</th><th>Total</th><th>Interested</th><th>Follow Up</th><th>Admissions</th></tr></thead><tbody id="reportStaffBody"></tbody></table></div></article></div><article class="card report-history"><div class="toolbar"><div><h2>Detailed Call History</h2><p>Kis institute se kya baat hui aur अगली call कब करनी है।</p></div><span id="reportHistoryCount" aria-live="polite">0 entries</span></div>
+<form id="adminHistoryFilters" class="report-filters admin-only">
+  <label class="field">From Date<input id="adminHistoryFrom" type="date" required></label>
+  <label class="field">To Date<input id="adminHistoryTo" type="date" required></label>
+  <label class="field">Staff<select id="adminHistoryStaff"><option value="">All Staff</option></select></label>
+  <label class="field">Status<select id="adminHistoryStatus"><option value="">All Statuses</option></select></label>
+  <label class="field">Search<input id="reportHistorySearch" class="admin-only" type="search" aria-label="Search detailed call history" placeholder="Search call history…"></label>
+  <button class="btn primary" type="submit">Apply</button>
+  <button id="adminHistoryExcel" class="btn green" type="button" disabled>Download Excel</button>
+</form><div class="table-wrap"><table class="report-history-table"><thead><tr><th>Call Date</th><th class="admin-report-only">Staff</th><th class="staff-report-only">WhatsApp No.</th><th>Institute</th><th>Mobile</th><th>Status</th><th>Remarks / Kya Baat Hui</th><th>Next Call</th><th class="admin-only">Action</th></tr></thead><tbody id="reportHistoryBody"><tr><td colspan="7" class="empty">No call history</td></tr></tbody></table></div></article></section>
 
 <!-- University Detail page -->
 <section id="universitydetailPage" class="page">
@@ -1583,7 +1592,7 @@ function storedDateInputValue(value){const match=/^(\d{4})-(\d{2})-(\d{2})/.exec
 function formatDate(value){if(!value)return '—';const raw=String(value);if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const [y,m,d]=raw.split('-');return `${d}/${m}/${y}`}const date=new Date(value);if(Number.isNaN(date.getTime()))return '—';const pad=n=>String(n).padStart(2,'0');return `${pad(date.getDate())}/${pad(date.getMonth()+1)}/${date.getFullYear()}`}
 function formatCallDateTime(value){if(!value)return '—';const date=new Date(value);if(Number.isNaN(date.getTime()))return '—';const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).formatToParts(date),get=t=>parts.find(x=>x.type===t)?.value||'';return `${get('day')}/${get('month')}/${get('year')}<small>${get('hour')}:${get('minute')} ${get('dayPeriod').toUpperCase()}</small>`}
 function reportRange(){const from=$('#reportFrom'),to=$('#reportTo');if(!from.value){const d=new Date();d.setDate(1);from.value=dateInputValue(d)}if(!to.value)to.value=dateInputValue(new Date());return{start:new Date(from.value+'T00:00:00').toISOString(),end:new Date(to.value+'T23:59:59.999').toISOString()}}
-async function fetchReportLogs(){const {start,end}=reportRange(),staff=$('#reportStaff')?.value||'';let out=[];for(let from=0;;from+=1000){let q=db.from('crm_call_logs').select('id,institute_id,status,remarks,next_call_at,created_at,staff_id,staff_name,crm_profiles(full_name,username),crm_institutes(institute_name,owner_name,location,state,mobile_no,whatsapp_no)').gte('created_at',start).lte('created_at',end).order('created_at',{ascending:false});if(isAdmin()&&staff)q=q.eq('staff_id',staff);if(!isAdmin())q=q.eq('staff_id',S.user.id);const {data,error}=await q.range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
+async function fetchReportLogs({start,end}=reportRange(),staff=$('#reportStaff')?.value||''){let out=[];for(let from=0;;from+=1000){let q=db.from('crm_call_logs').select('id,institute_id,status,remarks,next_call_at,created_at,staff_id,staff_name,crm_profiles(full_name,username),crm_institutes(institute_name,owner_name,location,state,mobile_no,whatsapp_no)').gte('created_at',start).lte('created_at',end).order('created_at',{ascending:false});if(isAdmin()&&staff)q=q.eq('staff_id',staff);if(!isAdmin())q=q.eq('staff_id',S.user.id);const {data,error}=await q.range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
 function statusCounts(rows){const m={};rows.forEach(x=>m[x.status]=(m[x.status]||0)+1);return m}
 
 let staffAssignmentRequest=0;
@@ -1754,7 +1763,7 @@ const selectedStaff=$('#reportStaff')?.value||'';
 const rows=await fetchReportLogs();
 const staffPerformance=await buildStaffPerformanceRows(rows,selectedStaff);
 if(request!==adminReportRequest)return;
-S.reportRows=rows;const counts=statusCounts(rows),total=rows.length;$('#reportTotalCalls').textContent=total.toLocaleString();$('#reportInterested').textContent=(counts['Interested']||0).toLocaleString();$('#reportFollowups').textContent=((counts['Follow Up']||0)+(counts['Call Back Later']||0)+(counts['Call Back']||0)).toLocaleString();$('#reportAdmissions').textContent=(counts['Done']||0).toLocaleString();$('#reportStatusBody').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([status,n])=>`<tr><td>${esc(status)}</td><td>${n}</td><td>${total?Math.round(n*100/total):0}%</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No calls in this date range</td></tr>';$('#reportStaffBody').innerHTML=staffPerformance;renderAdminReportHistory();}catch(e){toast(e.message)}}
+S.reportRows=rows;const counts=statusCounts(rows),total=rows.length;$('#reportTotalCalls').textContent=total.toLocaleString();$('#reportInterested').textContent=(counts['Interested']||0).toLocaleString();$('#reportFollowups').textContent=((counts['Follow Up']||0)+(counts['Call Back Later']||0)+(counts['Call Back']||0)).toLocaleString();$('#reportAdmissions').textContent=(counts['Done']||0).toLocaleString();$('#reportStatusBody').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([status,n])=>`<tr><td>${esc(status)}</td><td>${n}</td><td>${total?Math.round(n*100/total):0}%</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No calls in this date range</td></tr>';$('#reportStaffBody').innerHTML=staffPerformance;await refreshAdminHistory();}catch(e){toast(e.message)}}
 function searchAdminReportHistory(rows,query){
   const terms=query.toLowerCase().split(/\s+/).filter(Boolean);
   if(!terms.length)return rows;
@@ -1770,12 +1779,102 @@ function searchAdminReportHistory(rows,query){
 function renderAdminReportHistory(){
   if(!isAdmin())return;
   const query=$('#reportHistorySearch').value.trim();
-  const rows=searchAdminReportHistory(S.reportRows||[],query);
-  const visibleRows=rows.slice(0,500),now=new Date();$('#reportHistoryCount').textContent=rows.length>500?`Latest 500 of ${rows.length.toLocaleString()} entries`:`${rows.length.toLocaleString()} entries`;$('#reportHistoryBody').innerHTML=visibleRows.map(x=>{const staffName=x.crm_profiles?.username||x.crm_profiles?.full_name||x.staff_name||'Deleted Staff',institute=x.crm_institutes||{},next=x.next_call_at?new Date(x.next_call_at):null,due=next&&next<=now;return `<tr class="${due?'followup-due':''}"><td>${formatDate(x.created_at)}</td><td class="admin-report-only"><b>${esc(staffName)}</b></td><td class="staff-report-only">${whatsappNumberBoxes(institute.whatsapp_no)}</td><td title="${attr(institute.institute_name||'')}"><b>${esc(institute.institute_name||'—')}</b><br><small>${esc([institute.location,institute.state].filter(Boolean).join(', '))}</small></td><td>${mobileBoxes(institute.mobile_no)}</td><td>${esc(x.status||'—')}</td><td title="${attr(x.remarks||'')}">${esc(x.remarks||'No remarks')}</td><td>${next?`<span class="followup-time ${due?'due':''}">${formatDate(next)}</span>`:'—'}</td>${isAdmin()?`<td><button class="btn secondary" type="button" onclick="openReportCallEdit('${x.id}')">Edit</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${isAdmin()?8:7}" class="empty">${query?'No matching calls':'No calls in this date range'}</td></tr>`;
+  if(adminHistoryLoading)return;
+  const rows=filteredAdminHistory();
+  $('#adminHistoryExcel').disabled=!rows.length;
+  const visibleRows=rows.slice(0,500),now=new Date();$('#reportHistoryCount').textContent=rows.length>500?`Latest 500 of ${rows.length.toLocaleString()} entries`:`${rows.length.toLocaleString()} entries`;$('#reportHistoryBody').innerHTML=visibleRows.map(x=>{const staffName=x.crm_profiles?.username||x.crm_profiles?.full_name||x.staff_name||'Deleted Staff',institute=x.crm_institutes||{},next=x.next_call_at?new Date(x.next_call_at):null,due=next&&next<=now;return `<tr class="${due?'followup-due':''}"><td>${formatDate(x.created_at)}</td><td class="admin-report-only"><b>${esc(staffName)}</b></td><td class="staff-report-only">${whatsappNumberBoxes(institute.whatsapp_no)}</td><td title="${attr(institute.institute_name||'')}"><b>${esc(institute.institute_name||'—')}</b><br><small>${esc([institute.location,institute.state].filter(Boolean).join(', '))}</small></td><td>${mobileBoxes(institute.mobile_no)}</td><td>${esc(x.status||'—')}</td><td title="${attr(x.remarks||'')}">${esc(x.remarks||'No remarks')}</td><td>${next?`<span class="followup-time ${due?'due':''}">${formatDate(next)}</span>`:'—'}</td>${isAdmin()?`<td><button class="btn secondary" type="button" onclick="openReportCallEdit('${x.id}')">Edit</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${isAdmin()?8:7}" class="empty">${query||adminHistoryFilters?.status?'No matching calls':'No calls in this date range'}</td></tr>`;
 }
 
+let adminHistoryFilters=null;
+let adminHistoryRows=[];
+let adminHistoryRequest=0;
+let adminHistoryLoading=false;
+
+function filteredAdminHistory(){
+  const status=adminHistoryFilters?.status;
+  const rows=status?adminHistoryRows.filter(row=>row.status===status):adminHistoryRows;
+  return searchAdminReportHistory(rows,$('#reportHistorySearch').value.trim());
+}
+
+function updateAdminHistoryOptions(){
+  const staff=new Map(S.staff.filter(x=>x.role==='staff').map(x=>[x.id,x.username||x.full_name||x.email||'Staff']));
+  for(const row of adminHistoryRows){
+    if(row.staff_id&&!staff.has(row.staff_id))staff.set(row.staff_id,row.crm_profiles?.username||row.crm_profiles?.full_name||row.staff_name||'Former Staff');
+  }
+  const statuses=[...new Set([...S.callStatuses.map(x=>x.name),...adminHistoryRows.map(x=>x.status)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const staffSelect=$('#adminHistoryStaff'), statusSelect=$('#adminHistoryStatus');
+  const staffValue=adminHistoryFilters?.staff??$('#reportStaff').value;
+  const statusValue=adminHistoryFilters?.status||'';
+  staffSelect.replaceChildren(new Option('All Staff',''),...[...staff].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>new Option(name,id)));
+  statusSelect.replaceChildren(new Option('All Statuses',''),...statuses.map(status=>new Option(status,status)));
+  if(staffValue&&!staff.has(staffValue))staffSelect.add(new Option('Selected Staff',staffValue));
+  if(statusValue&&!statuses.includes(statusValue))statusSelect.add(new Option(statusValue,statusValue));
+  staffSelect.value=staffValue;
+  statusSelect.value=statusValue;
+}
+
+async function refreshAdminHistory(){
+  const request=++adminHistoryRequest;
+  if(!adminHistoryFilters){
+    $('#adminHistoryFrom').value=$('#reportFrom').value;
+    $('#adminHistoryTo').value=$('#reportTo').value;
+    adminHistoryRows=S.reportRows||[];
+    updateAdminHistoryOptions();
+    renderAdminReportHistory();
+    return;
+  }
+  const {from,to,staff}=adminHistoryFilters;
+  adminHistoryLoading=true;
+  $('#adminHistoryExcel').disabled=true;
+  $('#reportHistoryCount').textContent='Loading…';
+  $('#reportHistoryBody').innerHTML='';
+  try{
+    const rows=await fetchReportLogs({
+      start:new Date(from+'T00:00:00').toISOString(),
+      end:new Date(to+'T23:59:59.999').toISOString()
+    },staff);
+    if(request!==adminHistoryRequest)return;
+    adminHistoryRows=rows;
+    adminHistoryLoading=false;
+    updateAdminHistoryOptions();
+    renderAdminReportHistory();
+  }catch(error){
+    if(request!==adminHistoryRequest)return;
+    adminHistoryRows=[];
+    adminHistoryLoading=false;
+    $('#reportHistoryCount').textContent='Could not load call history';
+    toast(error.message);
+  }
+}
+
+$('#adminHistoryFilters').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!isAdmin())return;
+  const from=$('#adminHistoryFrom').value,to=$('#adminHistoryTo').value;
+  if(!from||!to||from>to){toast('Select a valid date range');return}
+  adminHistoryFilters={from,to,staff:$('#adminHistoryStaff').value,status:$('#adminHistoryStatus').value};
+  refreshAdminHistory();
+});
+$('#adminHistoryExcel').addEventListener('click',()=>{
+  if(!isAdmin()||adminHistoryLoading)return;
+  const rows=filteredAdminHistory();
+  if(!rows.length)return;
+  if(typeof XLSX==='undefined'){toast('Excel export could not load');return}
+  const sheet=XLSX.utils.aoa_to_sheet([
+    ['Call Date','Staff','Institute','Location','State','Mobile','Status','Remarks','Next Call'],
+    ...rows.map(row=>{
+      const institute=row.crm_institutes||{};
+      return [formatDate(row.created_at),row.crm_profiles?.username||row.crm_profiles?.full_name||row.staff_name||'Deleted Staff',
+        institute.institute_name||'',institute.location||'',institute.state||'',String(institute.mobile_no||''),
+        row.status||'',row.remarks||'',row.next_call_at?formatDate(row.next_call_at):''];
+    })
+  ]);
+  const book=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book,sheet,'Detailed Call History');
+  XLSX.writeFile(book,'calling-crm-detailed-call-history.xlsx');
+});
 $('#reportHistorySearch').addEventListener('input',renderAdminReportHistory);
-window.openReportCallEdit=id=>{if(!isAdmin())return;const row=S.reportRows.find(x=>String(x.id)===String(id));if(!row){toast('Call record nahi mila');return}const form=$('#reportCallEditForm');form.elements.id.value=row.id;form.elements.status.innerHTML=callStatusOptions(row.status,true);form.elements.remarks.value=row.remarks||'';form.elements.next_call_at.value=row.next_call_at?storedDateInputValue(row.next_call_at):'';$('#reportCallEditMsg').textContent='';$('#reportCallEditModal').classList.add('open')}
+window.openReportCallEdit=id=>{if(!isAdmin())return;const row=adminHistoryRows.find(x=>String(x.id)===String(id));if(!row){toast('Call record nahi mila');return}const form=$('#reportCallEditForm');form.elements.id.value=row.id;form.elements.status.innerHTML=callStatusOptions(row.status,true);form.elements.remarks.value=row.remarks||'';form.elements.next_call_at.value=row.next_call_at?storedDateInputValue(row.next_call_at):'';$('#reportCallEditMsg').textContent='';$('#reportCallEditModal').classList.add('open')}
 function closeReportCallEdit(){const modal=$('#reportCallEditModal');if(modal)modal.classList.remove('open')}
 $('#closeReportCallEdit').onclick=closeReportCallEdit;$('#cancelReportCallEdit').onclick=closeReportCallEdit;$('#reportCallEditModal').onclick=e=>{if(e.target.id==='reportCallEditModal')closeReportCallEdit()}
 $('#reportCallEditForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin()){toast('Admin access required');return}const form=e.target,id=form.elements.id.value,status=form.elements.status.value,remarks=form.elements.remarks.value.trim(),rawNext=form.elements.next_call_at.value.trim();let nextCallAt=null;if(rawNext){nextCallAt=followUpDateIso(rawNext);if(!nextCallAt){$('#reportCallEditMsg').textContent='Date DD/MM/YYYY format mein likhein';return}}const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;$('#reportCallEditMsg').textContent='Saving...';const {data,error}=await db.from('crm_call_logs').update({status,remarks:remarks||null,next_call_at:nextCallAt}).eq('id',id).select('id').single();if(button)button.disabled=false;if(error||!data){$('#reportCallEditMsg').textContent=error?.message||'Call detail update nahi hui';return}closeReportCallEdit();toast('Call detail updated');await Promise.all([loadReports(),loadDashboardAnalytics(),loadCallingHistory()])}
