@@ -1431,7 +1431,7 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
 <div class="call-page-tabs"><button class="call-page-tab active" type="button" data-call-page-tab="calling">Calling</button><button class="call-page-tab" type="button" data-call-page-tab="status">Status</button><button class="call-page-tab" type="button" data-call-page-tab="history">Call History</button></div>
 <div id="callingTabPanel" class="call-page-panel active"><div class="call-toolbar card"><select id="callStaffFilter" class="admin-only"><option value="">All assigned staff</option></select><select id="callSourceFilter"><option value="">All Data Sources</option></select><select id="callQueueFilter"><option value="pending">Pending</option><option value="status:Interested">Interested</option><option value="status:Not Interested">Not Interested</option><option value="status:Follow Up">Follow Up</option><option value="status:Not Reachable">Not Reachable</option><option value="status:Wrong Number">Wrong Number</option><option value="status:MOU Sent">MOU Sent</option><option value="status:Call Back Later">Call Back Later</option><option value="status:Call Cut">Call Cut</option><option value="status:Call Not Picked">Call Not Picked</option></select><button id="refreshCalling" class="btn secondary" type="button">Refresh</button><span id="callQueueInfo"></span></div><article class="card"><div id="callRecord" class="call-empty">Calling queue loading...</div></article></div>
 <div id="statusTabPanel" class="call-page-panel"><div class="card report-filters status-date-filter"><label class="field">From Date<input id="statusFrom" type="date"></label><label class="field">To Date<input id="statusTo" type="date"></label><label class="field staff-only" style="flex-direction:column">State<select id="statusState"><option value="">All States</option></select></label><button id="applyStatusRange" class="btn primary" type="button">Apply</button><button id="resetStatusRange" class="btn secondary" type="button">This Month</button></div><div class="stats"><article class="stat"><b id="callPendingCount">0</b><span>Not Called</span></article><article class="stat"><b id="callTodayCount">0</b><span>Calls in Range</span></article><article class="stat"><b id="callFollowCount">0</b><span>Follow Ups in Range</span></article><article class="stat"><b id="callNotReachCount">0</b><span>Not Reachable</span></article></div><article class="card"><h2 style="margin-top:0">Follow Ups</h2><div class="follow-tabs"><button class="btn secondary active" type="button" data-follow-mode="today">Today</button><button class="btn secondary" type="button" data-follow-mode="overdue">Overdue</button><button class="btn secondary" type="button" data-follow-mode="upcoming">Upcoming</button></div><div class="table-wrap"><table class="follow-table"><thead><tr><th>S.No.</th><th>Institute</th><th>Owner Name</th><th>Mobile No.</th><th>WhatsApp No.</th><th>When</th><th>Status</th><th>Action</th></tr></thead><tbody id="followupBody"><tr><td colspan="8" class="empty">No follow-ups</td></tr></tbody></table></div></article></div>
-<div id="historyTabPanel" class="call-page-panel"><article class="card report-history"><div class="toolbar"><div><h2>Detailed Call History</h2><p>Aapki saved calls, remarks aur next follow-up. Call No. par click karke poori history dekhein.</p></div><div class="history-tools"><div class="history-date-filter"><label>From Date<input id="historyFrom" type="date"></label><label>To Date<input id="historyTo" type="date"></label><button id="applyHistoryRange" class="btn primary" type="button">Apply</button><button id="historyThisMonth" class="btn secondary" type="button">This Month</button></div><details id="historyStatusFilter" class="history-status-filter"><summary id="historyStatusSummary">All Status</summary><div class="history-status-menu"><label class="history-status-all"><input id="historyStatusAll" type="checkbox"><span>All Status</span></label><div id="historyStatusOptions" class="history-status-options"></div></div></details><span id="callingHistoryCount">0 entries</span></div></div><div class="table-wrap"><table class="call-history-table"><thead><tr><th>Call Date & Time</th><th>Call No.</th><th>WhatsApp No.</th><th>Institute</th><th>Mobile</th><th>Status</th><th>Remarks / Kya Baat Hui</th><th>Next Call</th></tr></thead><tbody id="callingHistoryBody"><tr><td colspan="8" class="empty">No call history</td></tr></tbody></table></div></article></div></section>
+<div id="historyTabPanel" class="call-page-panel"><article class="card report-history"><div class="toolbar"><div><h2>Detailed Call History</h2><p>Aapki saved calls, remarks aur next follow-up. Call No. par click karke poori history dekhein.</p></div><div class="history-tools"><div class="history-date-filter"><label>From Date<input id="historyFrom" type="date"></label><label>To Date<input id="historyTo" type="date"></label><button id="applyHistoryRange" class="btn primary" type="button">Apply</button><button id="historyThisMonth" class="btn secondary" type="button">This Month</button></div><details id="historyStatusFilter" class="history-status-filter"><summary id="historyStatusSummary">All Status</summary><div class="history-status-menu"><label class="history-status-all"><input id="historyStatusAll" type="checkbox"><span>All Status</span></label><div id="historyStatusOptions" class="history-status-options"></div></div></details><button id="staffCallingHistoryExcel" class="btn green staff-only" type="button" disabled>Download Excel</button><span id="callingHistoryCount">0 entries</span></div></div><div class="table-wrap"><table class="call-history-table"><thead><tr><th>Call Date & Time</th><th>Call No.</th><th>WhatsApp No.</th><th>Institute</th><th>Mobile</th><th>Status</th><th>Remarks / Kya Baat Hui</th><th>Next Call</th></tr></thead><tbody id="callingHistoryBody"><tr><td colspan="8" class="empty">No call history</td></tr></tbody></table></div></article></div></section>
 <section id="reportsPage" class="page"><div class="heading"><div><h1>Reports</h1><p>Real team aur calling performance report.</p></div></div><div class="card report-filters"><label class="field">From<input id="reportFrom" type="date"></label><label class="field">To<input id="reportTo" type="date"></label><label class="field admin-only">Staff<select id="reportStaff"><option value="">All Staff</option></select></label><button id="applyReport" class="btn primary" type="button">Apply</button><button id="exportReport" class="btn green" type="button">Download Excel</button></div>
 <section id="staffReportDashboard" class="staff-report-only">
   <div class="staff-report-quick">
@@ -2126,7 +2126,78 @@ window.openCallConversation=async(instituteId,instituteName)=>{
  body.innerHTML=rows.map((log,index)=>{const status=String(log.status||'—'),statusClass=status.toLowerCase().replace(/\s+/g,'-'),callNo=total-index;return `<tr><td><b>Call #${callNo}</b></td><td>${formatCallDateTime(log.created_at)}</td><td><span class="history-status-pill ${attr(statusClass)}">${esc(status)}</span></td><td>${esc(log.remarks||'No remarks')}</td><td>${log.next_call_at?formatDate(log.next_call_at):'—'}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Is institute ki call history nahi hai</td></tr>'
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const modal=$('#callConversationModal');if(modal?.classList.contains('open'))modal.classList.remove('open')}})
-async function loadCallingHistory(){const body=$('#callingHistoryBody'),range=callingHistoryRange();if(!range)return;renderHistoryStatusFilter();const statuses=selectedHistoryStatuses();if(!statuses.length){$('#callingHistoryCount').textContent='0 entries';body.innerHTML='<tr><td colspan="8" class="empty">No status selected</td></tr>';return}let q=db.from('crm_call_logs').select('id,institute_id,status,remarks,next_call_at,created_at,staff_id,crm_institutes(institute_name,location,state,mobile_no,whatsapp_no)').gte('created_at',range.start).lte('created_at',range.end).order('created_at',{ascending:false}).limit(500);if(!isAdmin())q=q.eq('staff_id',S.user.id);else if($('#callStaffFilter')?.value)q=q.eq('staff_id',$('#callStaffFilter').value);if(statuses.length)q=q.in('status',statuses);const {data,error}=await q;if(error){toast(error.message);return}const rows=data||[],now=new Date(),totals={};rows.forEach(x=>{const key=x.institute_id||x.crm_institutes?.institute_name||x.id;totals[key]=(totals[key]||0)+1});const remaining={...totals};$('#callingHistoryCount').textContent=`${rows.length.toLocaleString()}${rows.length===500?' latest':''} entries`;body.innerHTML=rows.map(x=>{const institute=x.crm_institutes||{},key=x.institute_id||institute.institute_name||x.id,attempt=remaining[key]--,total=totals[key],next=x.next_call_at?new Date(x.next_call_at):null,due=next&&next<=now;return `<tr class="${due?'followup-due':''}"><td class="call-date-time">${formatCallDateTime(x.created_at)}</td><td><button class="call-attempt" type="button" style="border:0;cursor:pointer" data-institute-id="${attr(x.institute_id||'')}" data-institute-name="${attr(institute.institute_name||'Institute')}" onclick="openCallConversation(this.dataset.instituteId,this.dataset.instituteName)" title="View all calls and remarks">Call #${attempt} of ${total}</button></td><td>${whatsappNumberBoxes(institute.whatsapp_no)}</td><td title="${attr(institute.institute_name||'')}"><b>${esc(institute.institute_name||'—')}</b><br><small>${esc([institute.location,institute.state].filter(Boolean).join(', '))}</small></td><td>${mobileBoxes(institute.mobile_no)}</td><td>${esc(x.status||'—')}</td><td title="${attr(x.remarks||'')}">${esc(x.remarks||'No remarks')}</td><td>${next?`<span class="followup-time ${due?'due':''}">${formatDate(next)}</span>`:'—'}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No call history</td></tr>'}
+let staffHistoryExportFilters=null;
+let callingHistoryRequest=0;
+
+function callingHistoryQuery({range,statuses,staffId}){
+  let query=db.from('crm_call_logs')
+    .select('id,institute_id,status,remarks,next_call_at,created_at,staff_id,crm_institutes(institute_name,location,state,mobile_no,whatsapp_no)')
+    .gte('created_at',range.start).lte('created_at',range.end)
+    .order('created_at',{ascending:false}).order('id',{ascending:false})
+    .in('status',statuses);
+  if(staffId)query=query.eq('staff_id',staffId);
+  return query;
+}
+
+async function downloadStaffCallingHistory(){
+  if(isAdmin()||!S.user?.id||staffHistoryExportFilters?.staffId!==S.user.id)return;
+  if(typeof XLSX==='undefined'){toast('Excel export could not load');return}
+  const filters=staffHistoryExportFilters;
+  const button=$('#staffCallingHistoryExcel');
+  button.disabled=true;
+  try{
+    const rows=[];
+    const pageSize=500;
+    for(let offset=0;;offset+=pageSize){
+      const {data,error}=await callingHistoryQuery(filters).range(offset,offset+pageSize-1);
+      if(error)throw error;
+      if(filters!==staffHistoryExportFilters)return;
+      rows.push(...data);
+      if(data.length<pageSize)break;
+    }
+    if(!rows.length){toast('No matching call history');return}
+    const sheet=XLSX.utils.aoa_to_sheet([
+      ['Call Date & Time','WhatsApp No.','Institute','Location','State','Mobile','Status','Remarks','Next Call'],
+      ...rows.map(row=>{
+        const institute=row.crm_institutes||{};
+        return [formatCallDateTime(row.created_at),String(institute.whatsapp_no||''),institute.institute_name||'',
+          institute.location||'',institute.state||'',String(institute.mobile_no||''),row.status||'',
+          row.remarks||'',row.next_call_at?formatDate(row.next_call_at):''];
+      })
+    ]);
+    const book=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book,sheet,'Call History');
+    XLSX.writeFile(book,'calling-crm-staff-call-history.xlsx');
+  }catch(error){toast(error.message)}
+  finally{if(filters===staffHistoryExportFilters)button.disabled=false}
+}
+
+$('#staffCallingHistoryExcel').addEventListener('click',downloadStaffCallingHistory);
+
+async function loadCallingHistory(){
+  const body=$('#callingHistoryBody'),range=callingHistoryRange();
+  if(!range)return;
+  const request=++callingHistoryRequest;
+  const download=$('#staffCallingHistoryExcel');
+  staffHistoryExportFilters=null;
+  download.disabled=true;
+  renderHistoryStatusFilter();
+  const statuses=selectedHistoryStatuses();
+  if(!statuses.length){
+    $('#callingHistoryCount').textContent='0 entries';
+    body.innerHTML='<tr><td colspan="8" class="empty">No status selected</td></tr>';
+    return;
+  }
+  const admin=isAdmin();
+  const filters={range,statuses,staffId:admin?$('#callStaffFilter')?.value:S.user.id};
+  const {data,error}=await callingHistoryQuery(filters).limit(500);
+  if(request!==callingHistoryRequest)return;
+  if(error){toast(error.message);return}
+  if(!admin&&data?.length){
+    staffHistoryExportFilters=filters;
+    download.disabled=false;
+  }
+  const rows=data||[],now=new Date(),totals={};rows.forEach(x=>{const key=x.institute_id||x.crm_institutes?.institute_name||x.id;totals[key]=(totals[key]||0)+1});const remaining={...totals};$('#callingHistoryCount').textContent=`${rows.length.toLocaleString()}${rows.length===500?' latest':''} entries`;body.innerHTML=rows.map(x=>{const institute=x.crm_institutes||{},key=x.institute_id||institute.institute_name||x.id,attempt=remaining[key]--,total=totals[key],next=x.next_call_at?new Date(x.next_call_at):null,due=next&&next<=now;return `<tr class="${due?'followup-due':''}"><td class="call-date-time">${formatCallDateTime(x.created_at)}</td><td><button class="call-attempt" type="button" style="border:0;cursor:pointer" data-institute-id="${attr(x.institute_id||'')}" data-institute-name="${attr(institute.institute_name||'Institute')}" onclick="openCallConversation(this.dataset.instituteId,this.dataset.instituteName)" title="View all calls and remarks">Call #${attempt} of ${total}</button></td><td>${whatsappNumberBoxes(institute.whatsapp_no)}</td><td title="${attr(institute.institute_name||'')}"><b>${esc(institute.institute_name||'—')}</b><br><small>${esc([institute.location,institute.state].filter(Boolean).join(', '))}</small></td><td>${mobileBoxes(institute.mobile_no)}</td><td>${esc(x.status||'—')}</td><td title="${attr(x.remarks||'')}">${esc(x.remarks||'No remarks')}</td><td>${next?`<span class="followup-time ${due?'due':''}">${formatDate(next)}</span>`:'—'}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No call history</td></tr>'}
 $$('[data-call-page-tab]').forEach(btn=>btn.onclick=()=>{const mode=btn.dataset.callPageTab;$$('[data-call-page-tab]').forEach(x=>x.classList.toggle('active',x===btn));$('#callingTabPanel').classList.toggle('active',mode==='calling');$('#statusTabPanel').classList.toggle('active',mode==='status');$('#historyTabPanel').classList.toggle('active',mode==='history');if(mode==='status')Promise.all([loadStatusStates(),loadCallStats(),loadFollowups(S.followMode)]);if(mode==='history')loadCallingHistory()});$('#applyStatusRange').onclick=()=>{if(!statusRange())return;appliedStatusState=isAdmin()?'':$('#statusState').value;return Promise.all([loadCallStats(),loadFollowups(S.followMode)])};$('#resetStatusRange').onclick=()=>{statusRange(true);loadCallStats()};$('#applyHistoryRange').onclick=loadCallingHistory;$('#historyThisMonth').onclick=()=>{callingHistoryRange(true);loadCallingHistory()};$('#refreshCalling').onclick=loadCalling;$('#callQueueFilter').onchange=loadCalling;$('#callStaffFilter').onchange=loadCalling;$('#callSourceFilter').onchange=loadCalling;$$('[data-follow-mode]').forEach(b=>b.onclick=()=>loadFollowups(b.dataset.followMode));
 async function loadMasterStats(){let all=[];for(let from=0;;from+=1000){const {data,error}=await db.from('crm_institutes').select('state,location,country,data_source').is('deleted_at',null).range(from,from+999);if(error)break;all.push(...(data||[]));if(!data||data.length<1000)break}S.masterRows=all;const vals=k=>[...new Set(all.map(x=>x[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));const states=vals('state'),locations=vals('location'),countries=vals('country'),sources=vals('data_source');$('#masterTotal').textContent=all.length.toLocaleString();$('#masterStates').textContent=states.length;$('#masterLocations').textContent=locations.length;$('#masterCountries').textContent=countries.length;$('#stateFilter').innerHTML='<option value="">All States</option>'+states.map(x=>`<option>${esc(x)}</option>`).join('');$('#locationFilter').innerHTML='<option value="">All Locations</option>'+locations.map(x=>`<option>${esc(x)}</option>`).join('');$('#sourceFilter').innerHTML='<option value="">All Data Sources</option>'+sources.map(x=>`<option>${esc(x)}</option>`).join('');const callSource=$('#callSourceFilter');if(callSource){const keep=callSource.value;callSource.innerHTML='<option value="">All Data Sources</option>'+sources.map(x=>`<option value="${attr(x)}">${esc(x)}</option>`).join('');if(sources.includes(keep))callSource.value=keep}}
 function callStatusOptions(selected='',includeInactive=false){const rows=S.callStatuses.filter(x=>includeInactive||x.active);if(selected&&!rows.some(x=>x.name===selected))rows.push({name:selected,active:false});return '<option value="">Choose status</option>'+rows.map(x=>`<option value="${attr(x.name)}"${x.name===selected?' selected':''}>${esc(x.name)}${x.active?'':' (Inactive)'}</option>`).join('')}
