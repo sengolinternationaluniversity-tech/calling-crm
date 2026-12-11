@@ -1203,6 +1203,9 @@ body.staff-role #universitydetailPage .university-detail-tab{
 #adminHistoryStatusOptions{position:absolute;top:100%;left:0;z-index:15;box-sizing:border-box;min-width:100%;width:max-content;max-width:min(260px,calc(100vw - 40px));max-height:200px;overflow:auto;margin:4px 0 0;padding:8px;background:#fff;border:1px solid #d6e2ef;border-radius:8px;box-shadow:0 6px 18px rgba(16,42,67,.16)}
 #adminHistoryStatusOptions label{display:flex;align-items:center;gap:6px;margin:4px 0}
 #adminHistoryStatusOptions input{width:auto;margin:0}
+.report-history>.toolbar{gap:10px;flex-wrap:wrap}
+.report-history-search{margin:0;flex:0 1 220px;max-width:100%}
+#reportHistorySearch{width:100%;min-width:0}
 </style>
 <style id="mobile-header-safe-v3">
 @media(max-width:760px){
@@ -1478,7 +1481,7 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
     <div class="table-wrap sr-accordion-content"><table class="sr-table"><thead><tr><th>Institute</th><th>Mobile</th><th>Calls</th><th>Last Call</th><th>Latest Status</th><th>Latest Remarks</th><th>Next Call</th><th>History</th></tr></thead><tbody id="srInstituteBody"><tr><td colspan="8" class="empty">No activity in this range</td></tr></tbody></table></div>
   </article>
 </section>
-<div class="stats report-stats"><article class="stat"><b id="reportTotalCalls">0</b><span>Total Calls</span></article><article class="stat"><b id="reportInterested">0</b><span>Interested</span></article><article class="stat"><b id="reportFollowups">0</b><span>Follow Ups</span></article><article class="stat"><b id="reportAdmissions">0</b><span>Admissions</span></article></div><div class="report-grid"><article class="card"><h2>Call Status</h2><div class="table-wrap"><table><thead><tr><th>Status</th><th>Calls</th><th>%</th></tr></thead><tbody id="reportStatusBody"></tbody></table></div></article><article class="card"><h2>Staff Performance</h2><div class="table-wrap"><table class="staff-performance-table"><thead><tr><th>Staff</th><th title="Currently assigned institute records across all dates">Total Data Assigned</th><th>Total</th><th>Interested</th><th>Follow Up</th><th>Admissions</th></tr></thead><tbody id="reportStaffBody"></tbody></table></div></article></div><article class="card report-history"><div class="toolbar"><div><h2>Detailed Call History</h2><p>Kis institute se kya baat hui aur अगली call कब करनी है।</p></div><span id="reportHistoryCount" aria-live="polite">0 entries</span></div>
+<div class="stats report-stats"><article class="stat"><b id="reportTotalCalls">0</b><span>Total Calls</span></article><article class="stat"><b id="reportInterested">0</b><span>Interested</span></article><article class="stat"><b id="reportFollowups">0</b><span>Follow Ups</span></article><article class="stat"><b id="reportAdmissions">0</b><span>Admissions</span></article></div><div class="report-grid"><article class="card"><h2>Call Status</h2><div class="table-wrap"><table><thead><tr><th>Status</th><th>Calls</th><th>%</th></tr></thead><tbody id="reportStatusBody"></tbody></table></div></article><article class="card"><h2>Staff Performance</h2><div class="table-wrap"><table class="staff-performance-table"><thead><tr><th>Staff</th><th title="Currently assigned institute records across all dates">Total Data Assigned</th><th>Total</th><th>Interested</th><th>Follow Up</th><th>Admissions</th></tr></thead><tbody id="reportStaffBody"></tbody></table></div></article></div><article class="card report-history"><div class="toolbar"><div><h2>Detailed Call History</h2><p>Kis institute se kya baat hui aur अगली call कब करनी है।</p></div><label class="field admin-only report-history-search">Search<input id="reportHistorySearch" class="admin-only" type="search" aria-label="Search detailed call history" placeholder="Search call history…"></label><span id="reportHistoryCount" aria-live="polite">0 entries</span></div>
 <form id="adminHistoryFilters" class="report-filters admin-only">
   <label class="field">From Date<input id="adminHistoryFrom" type="date" required></label>
   <label class="field">To Date<input id="adminHistoryTo" type="date" required></label>
@@ -1488,7 +1491,7 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
     <summary id="adminHistoryStatusLabel">Status: All Statuses</summary>
     <fieldset id="adminHistoryStatusOptions" aria-label="Call statuses"></fieldset>
   </details>
-  <label class="field">Search<input id="reportHistorySearch" class="admin-only" type="search" aria-label="Search detailed call history" placeholder="Search call history…"></label>
+  
   <button class="btn primary" type="submit">Apply</button>
   <button id="adminHistoryExcel" class="btn green" type="button" disabled>Download Excel</button>
 </form><div class="table-wrap"><table class="report-history-table"><thead><tr><th>Call Date</th><th class="admin-report-only">Staff</th><th class="staff-report-only">WhatsApp No.</th><th>Institute</th><th>Mobile</th><th>Status</th><th>Remarks / Kya Baat Hui</th><th>Next Call</th><th class="admin-only">Action</th></tr></thead><tbody id="reportHistoryBody"><tr><td colspan="7" class="empty">No call history</td></tr></tbody></table></div></article></section>
